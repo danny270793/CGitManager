@@ -13,8 +13,8 @@ CFLAGS = -Wall -Wextra -g
 TARGET = build/gitmanager
 
 # The .c files to compile and the .h files they include.
-SOURCES = src/main.c src/git.c
-HEADERS = src/git.h
+SOURCES = src/main.c src/git.c src/terminal.c
+HEADERS = src/git.h src/terminal.h
 
 # "all" is the default target: running plain "make" runs the first target in the file.
 # Its only job is to require $(TARGET), so making "all" builds the program.
@@ -27,7 +27,7 @@ all: $(TARGET)
 # Recipe, in order:
 #   mkdir -p build   creates the build/ folder; -p means no error if it already exists.
 #   $(CC) ...        compiles SOURCES into TARGET. It expands to:
-#                    clang -Wall -Wextra -g src/main.c src/git.c -o build/gitmanager
+#                    clang -Wall -Wextra -g src/main.c src/git.c src/terminal.c -o build/gitmanager
 $(TARGET): $(SOURCES) $(HEADERS)
 	mkdir -p build
 	$(CC) $(CFLAGS) $(SOURCES) -o $(TARGET)
