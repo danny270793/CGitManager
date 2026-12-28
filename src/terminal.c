@@ -19,16 +19,16 @@
 
 #include "terminal.h"
 
-#include <stdlib.h>    // malloc, realloc, free
-#include <sys/wait.h>  // waitpid, WIFEXITED, WEXITSTATUS
-#include <unistd.h>    // pipe, fork, dup2, read, close, execvp, _exit
+#include <stdlib.h>   // malloc, realloc, free
+#include <sys/wait.h> // waitpid, WIFEXITED, WEXITSTATUS
+#include <unistd.h>   // pipe, fork, dup2, read, close, execvp, _exit
 
 // Reads everything from fd into a growing buffer. Returns NULL on failure.
 // A buffer is just a block of memory used to hold data.
 static char *read_all(int fd) {
-    size_t capacity = 256;  // size of the block in bytes
-    size_t length = 0;      // bytes used so far
-    char *buffer = malloc(capacity);  // ask for the memory; NULL if there is none
+    size_t capacity = 256;           // size of the block in bytes
+    size_t length = 0;               // bytes used so far
+    char *buffer = malloc(capacity); // ask for the memory; NULL if there is none
 
     while (buffer != NULL) {
         // Keep one byte free for the final '\0'.
@@ -37,14 +37,14 @@ static char *read_all(int fd) {
         // ssize_t is like size_t but can be negative.
         ssize_t count = read(fd, buffer + length, capacity - length - 1);
         if (count == 0) {
-            buffer[length] = '\0';  // mark the end of the string
-            return buffer;          // the caller must free it
+            buffer[length] = '\0'; // mark the end of the string
+            return buffer;         // the caller must free it
         }
         if (count < 0) {
-            break;  // leave the loop
+            break; // leave the loop
         }
 
-        length += (size_t)count;  // same as: length = length + count
+        length += (size_t)count; // same as: length = length + count
         if (length == capacity - 1) {
             // The block is full: double it.
             capacity *= 2;
@@ -86,8 +86,8 @@ int terminal_run(char *const argv[], CommandResult *result) {
     if (pid == 0) {
         // Child: send stdout and stderr into the pipe, then become the command.
         // dup2(a, b) makes descriptor b point to the same place as a.
-        dup2(pipe_fd[1], STDOUT_FILENO);  // STDOUT_FILENO is 1
-        dup2(pipe_fd[1], STDERR_FILENO);  // STDERR_FILENO is 2
+        dup2(pipe_fd[1], STDOUT_FILENO); // STDOUT_FILENO is 1
+        dup2(pipe_fd[1], STDERR_FILENO); // STDERR_FILENO is 2
         // The originals are no longer needed.
         close(pipe_fd[0]);
         close(pipe_fd[1]);
@@ -113,12 +113,12 @@ int terminal_run(char *const argv[], CommandResult *result) {
     }
 
     // "result" is a pointer, so we use -> to set the caller's fields.
-    result->exit_code = WEXITSTATUS(wait_status);  // the child's exit code
-    result->output = output;                       // the caller now owns this memory
+    result->exit_code = WEXITSTATUS(wait_status); // the child's exit code
+    result->output = output;                      // the caller now owns this memory
     return 0;
 }
 
 void terminal_free(CommandResult *result) {
     free(result->output);
-    result->output = NULL;  // so nobody uses the freed memory by mistake
+    result->output = NULL; // so nobody uses the freed memory by mistake
 }
