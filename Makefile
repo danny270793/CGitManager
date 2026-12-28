@@ -10,8 +10,9 @@ CC = clang
 # Flags passed to the compiler:
 #   -Wall    turn on the common warnings
 #   -Wextra  turn on some extra warnings
+#   -Werror  treat every warning as an error, so the build stops until it is fixed
 #   -g       add debug info so a debugger can show line numbers
-CFLAGS = -Wall -Wextra -g
+CFLAGS = -Wall -Wextra -Werror -g
 
 # -DVERSION="x" works like writing #define VERSION "x" in the code.
 DEFINES = -DVERSION='"$(VERSION)"'
