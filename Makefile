@@ -69,6 +69,12 @@ $(TEST_TARGET): $(TEST_SOURCES) $(HEADERS) Makefile
 run: $(TARGET)
 	./$(TARGET) $(ARGS)
 
+# Builds the program with the memory checks on: run it like build/gitmanager.
+# Mistakes such as reading past an array or using freed memory stop it with a report.
+asan:
+	mkdir -p build
+	$(CC) $(CFLAGS) $(SANITIZERS) $(DEFINES) $(SOURCES) -o build/gitmanager-asan
+
 # Runs the C tests and then the command line tests.
 test: $(TEST_TARGET) $(TARGET)
 	./$(TEST_TARGET)
@@ -83,6 +89,7 @@ install: $(TARGET)
 help:
 	@echo "make                  build $(TARGET)"
 	@echo "make run ARGS=...     build and run, e.g. ARGS=\"lookup .\""
+	@echo "make asan             build build/gitmanager-asan with memory checks on"
 	@echo "make test             run the tests"
 	@echo "make install          copy to $(PREFIX)/bin/$(INSTALL_NAME) (may need sudo)"
 	@echo "make format           format the C sources with clang-format"
@@ -98,4 +105,4 @@ clean:
 	rm -rf build
 
 # These names are commands, not files.
-.PHONY: all run test install format help clean
+.PHONY: all run asan test install format help clean
