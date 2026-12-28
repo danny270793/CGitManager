@@ -1,6 +1,8 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "git.h"
+
 static void print_help(void) {
     printf("Usage of git-manager [action] <...options>\n");
     printf("\tactions:\n");
@@ -40,7 +42,17 @@ int main(int argc, char *argv[]) {
             printf("lookup needs exactly one <path> argument\n");
             return 1;
         }
-        printf("looking up repos in %s\n", argv[2]);
+        switch (git_status(argv[2])) {
+            case GIT_STATUS_REPO:
+                printf("%s is a git repo\n", argv[2]);
+                break;
+            case GIT_STATUS_NOT_REPO:
+                printf("%s is not a git repo\n", argv[2]);
+                break;
+            case GIT_STATUS_ERROR:
+                printf("unable to check %s\n", argv[2]);
+                return 1;
+        }
     } else {
         printf("invalid action \"%s\"\n", action);
         print_help();
