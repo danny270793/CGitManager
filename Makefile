@@ -37,12 +37,28 @@ TEST_SOURCES = $(wildcard tests/*.c) $(filter-out src/main.c,$(SOURCES))
 # "all" is the default target: running plain "make" runs the first target in the file.
 all: $(TARGET)
 
+# Each src/name.c is compiled to build/name.o. "%" matches the name in both patterns.
+# Headers are listed as inputs of every object, so changing one rebuilds them all.
+OBJECTS = $(patsubst src/%.c,build/%.o,$(SOURCES))
+
+# Make cannot see a VERSION typed on the command line, so it is saved in a file.
+# FORCE makes the check run every time, but the file is only rewritten when VERSION changed.
+build/version.txt: FORCE
+	mkdir -p build
+	echo '$(VERSION)' | cmp -s - $@ || echo '$(VERSION)' > $@
+
+FORCE:
+
+build/%.o: src/%.c $(HEADERS) build/version.txt Makefile
+	mkdir -p build
+	$(CC) $(CFLAGS) $(DEFINES) -c $< -o $@
+
 # A target is "output: inputs". Make runs the recipe (the indented lines) only when an
 # input is newer than the output, or the output does not exist. The Makefile is an
 # input too, so changing VERSION rebuilds. Recipe lines must start with a TAB.
-$(TARGET): $(SOURCES) $(HEADERS) Makefile
-	mkdir -p build
-	$(CC) $(CFLAGS) $(DEFINES) $(SOURCES) -o $(TARGET)
+# Linking only joins the object files, so it is fast.
+$(TARGET): $(OBJECTS)
+	$(CC) $(CFLAGS) $(OBJECTS) -o $(TARGET)
 
 $(TEST_TARGET): $(TEST_SOURCES) $(HEADERS) Makefile
 	mkdir -p build
