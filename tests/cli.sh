@@ -25,6 +25,10 @@ expect 0 "Usage of git-manager" help
 expect 0 "git-manager $version" version
 expect 1 "too many arguments" version extra
 expect 1 "exactly one <path>" lookup
+expect 0 "Usage: git-manager lookup <path>" lookup --help
+expect 0 "Usage: git-manager version" version --help
+expect 0 "Usage: git-manager help" help --help
+expect 1 "invalid action" nope --help
 expect 1 "invalid action" nope
 expect 1 "unable to check" lookup "$root/missing"
 expect 0 "NOTHING_TO_COMMIT" lookup "$root"
