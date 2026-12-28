@@ -61,11 +61,29 @@ static void print_help(void) {
     printf("\t\tversion : show version of the program\n");
     printf("\t\tlookup  : search for repos on specified\n");
     printf("\t\t\t<path> : route to the repos\n");
+    printf("Run git-manager <action> --help for the usage of one action.\n");
 }
 
 static void print_version(void) {
     // C joins strings written next to each other.
     printf("git-manager " VERSION "\n");
+}
+
+// Prints the usage of one command. Returns 1 if there is no such command.
+static int print_command_help(const char *action) {
+    if (strcmp(action, "help") == 0) {
+        printf("Usage: git-manager help\n");
+        printf("\tshows the list of commands\n");
+    } else if (strcmp(action, "version") == 0) {
+        printf("Usage: git-manager version\n");
+        printf("\tshows the version of the program\n");
+    } else if (strcmp(action, "lookup") == 0) {
+        printf("Usage: git-manager lookup <path>\n");
+        printf("\tfinds the git repos at or below <path> and prints them as a table\n");
+    } else {
+        return 1;
+    }
+    return 0;
 }
 
 // Adds repo at the end of the list. Returns 0 on success, -1 if there is no memory.
@@ -181,6 +199,11 @@ int main(int argc, char *argv[]) {
     }
 
     const char *action = argv[1];
+
+    // "git-manager lookup --help" shows the usage of lookup instead of running it.
+    if (argc == 3 && strcmp(argv[2], "--help") == 0 && print_command_help(action) == 0) {
+        return 0;
+    }
 
     // Strings cannot be compared with ==, that would compare their addresses.
     // strcmp returns 0 when the two strings have the same text.
