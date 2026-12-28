@@ -36,6 +36,12 @@
 #include "git.h"
 #include "table.h"
 
+// VERSION comes from the Makefile (-DVERSION=...). This is only a fallback
+// for when the file is compiled by hand.
+#ifndef VERSION
+#define VERSION "dev"
+#endif
+
 // "struct { ... }" groups variables. "typedef" gives that group a name, so we can
 // write "RepoList" as a type, like a class with only fields and no methods.
 // This is a list that can grow, like Vec<Repo> in Rust.
@@ -54,11 +60,12 @@ static void print_help(void) {
     printf("\t\thelp    : show current message\n");
     printf("\t\tversion : show version of the program\n");
     printf("\t\tlookup  : search for repos on specified\n");
-    printf("\t\t\t<path> : route the the repos\n");
+    printf("\t\t\t<path> : route to the repos\n");
 }
 
 static void print_version(void) {
-    printf("git-manager 0.1.0\n");
+    // C joins strings written next to each other.
+    printf("git-manager " VERSION "\n");
 }
 
 // Adds repo at the end of the list. Returns 0 on success, -1 if there is no memory.
@@ -119,7 +126,7 @@ static int iterate_over_repos(const char *path, RepoList *repos) {
         return 1;
     }
 
-    if (status == GIT_STATUS_REPO) {
+    if (status != GIT_STATUS_NOT_REPO) {
         // {0, 0} sets the two fields of the struct: bytes = 0, files = 0.
         DirStats stats = {0, 0};
 
@@ -134,7 +141,7 @@ static int iterate_over_repos(const char *path, RepoList *repos) {
         }
 
         // Values go into the fields in the order they are declared in table.h.
-        Repo repo = {repo_path, "GIT_REPO", stats.bytes, stats.files};
+        Repo repo = {repo_path, git_status_name(status), stats.bytes, stats.files};
         if (repo_list_add(repos, repo) != 0) {
             free(repo_path);
             return 1;
