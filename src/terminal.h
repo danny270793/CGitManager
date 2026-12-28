@@ -4,8 +4,8 @@
 
 // What a command gave back.
 typedef struct {
-    int exit_code;  // 0 usually means success
-    char *output; // stdout and stderr together, ends with '\0'
+    int exit_code; // 0 usually means success
+    char *output;  // stdout and stderr together, ends with '\0'
 } CommandResult;
 
 // argv is the program and its arguments, ending with NULL.

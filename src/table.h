@@ -2,12 +2,12 @@
 #ifndef TABLE_H
 #define TABLE_H
 
-#include <stddef.h>  // size_t
+#include <stddef.h> // size_t
 
 // The information shown for one repo (one row of the table).
 typedef struct {
     char *path;
-    const char *status;  // "const": the text cannot be changed through this pointer
+    const char *status; // "const": the text cannot be changed through this pointer
     unsigned long long bytes;
     unsigned long long files;
 } Repo;

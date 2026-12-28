@@ -2,8 +2,8 @@
 
 #include "git.h"
 
-#include <string.h>    // strstr, strchr, strncmp
-#include <sys/stat.h>  // stat, S_ISDIR
+#include <string.h>   // strstr, strchr, strncmp
+#include <sys/stat.h> // stat, S_ISDIR
 
 #include "terminal.h"
 
@@ -17,7 +17,7 @@ static int is_change_line(const char *line, size_t length) {
 }
 
 GitStatus git_parse_status(const char *output) {
-    int pending_commit = 0;  // C uses 0 for false and 1 for true
+    int pending_commit = 0; // C uses 0 for false and 1 for true
     int pending_push = 0;
 
     // "line" points to the start of each line in turn.
@@ -41,7 +41,7 @@ GitStatus git_parse_status(const char *output) {
 
         line += length;
         if (*line == '\n') {
-            line++;  // skip the new line char
+            line++; // skip the new line char
         }
     }
 
@@ -56,18 +56,18 @@ GitStatus git_parse_status(const char *output) {
 
 const char *git_status_name(GitStatus status) {
     switch (status) {
-        case GIT_STATUS_ERROR:
-            return "UNKNOW_STATE";
-        case GIT_STATUS_NOT_REPO:
-            return "NO_GIT_REPO";
-        case GIT_STATUS_PENDING_ADD:
-            return "PENDING_ADD";
-        case GIT_STATUS_PENDING_COMMIT:
-            return "PENDING_COMMIT";
-        case GIT_STATUS_PENDING_PUSH:
-            return "PENDING_PUSH";
-        case GIT_STATUS_NOTHING_TO_COMMIT:
-            return "NOTHING_TO_COMMIT";
+    case GIT_STATUS_ERROR:
+        return "UNKNOW_STATE";
+    case GIT_STATUS_NOT_REPO:
+        return "NO_GIT_REPO";
+    case GIT_STATUS_PENDING_ADD:
+        return "PENDING_ADD";
+    case GIT_STATUS_PENDING_COMMIT:
+        return "PENDING_COMMIT";
+    case GIT_STATUS_PENDING_PUSH:
+        return "PENDING_PUSH";
+    case GIT_STATUS_NOTHING_TO_COMMIT:
+        return "NOTHING_TO_COMMIT";
     }
     return "UNKNOW_STATE";
 }
@@ -93,7 +93,7 @@ GitStatus git_status(const char *path) {
     // because execvp expects that type. It does not change the text.
     char *const argv[] = {"git", "-C", (char *)path, "status", "--porcelain", "--branch", NULL};
 
-    CommandResult result;  // terminal_run fills this in
+    CommandResult result; // terminal_run fills this in
     if (terminal_run(argv, &result) != 0) {
         return GIT_STATUS_ERROR;
     }
@@ -107,6 +107,6 @@ GitStatus git_status(const char *path) {
         status = GIT_STATUS_NOT_REPO;
     }
 
-    terminal_free(&result);  // release the output text
+    terminal_free(&result); // release the output text
     return status;
 }

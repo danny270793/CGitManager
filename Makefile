@@ -68,12 +68,17 @@ help:
 	@echo "make run ARGS=...     build and run, e.g. ARGS=\"lookup .\""
 	@echo "make test             run the tests"
 	@echo "make install          copy to $(PREFIX)/bin/$(INSTALL_NAME) (may need sudo)"
+	@echo "make format           format the C sources with clang-format"
 	@echo "make clean            delete the build folder"
 	@echo "make help             show this message"
+
+# Rewrites the C sources in place with the style in .clang-format.
+format:
+	clang-format -i $(SOURCES) $(HEADERS) $(wildcard tests/*.c)
 
 # Deletes everything the build created.
 clean:
 	rm -rf build
 
 # These names are commands, not files.
-.PHONY: all run test install help clean
+.PHONY: all run test install format help clean

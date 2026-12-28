@@ -3,7 +3,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <unistd.h>  // mkdtemp
+#include <unistd.h> // mkdtemp
 
 #include "directory.h"
 #include "git.h"
@@ -13,12 +13,12 @@ static int failures = 0;
 
 // A macro is replaced by its text before compiling. #condition turns the code
 // into a string, and __LINE__ is the current line number.
-#define CHECK(condition)                                          \
-    do {                                                          \
-        if (!(condition)) {                                       \
-            printf("FAIL line %d: %s\n", __LINE__, #condition);   \
-            failures++;                                           \
-        }                                                         \
+#define CHECK(condition)                                        \
+    do {                                                        \
+        if (!(condition)) {                                     \
+            printf("FAIL line %d: %s\n", __LINE__, #condition); \
+            failures++;                                         \
+        }                                                       \
     } while (0)
 
 // Runs a shell script inside folder. Stops the tests if it fails.
@@ -39,7 +39,8 @@ static void test_parse_status(void) {
     CHECK(git_parse_status("## main...origin/main\n") == GIT_STATUS_NOTHING_TO_COMMIT);
     CHECK(git_parse_status("## main...origin/main [behind 1]\n") == GIT_STATUS_NOTHING_TO_COMMIT);
     CHECK(git_parse_status("## main...origin/main [ahead 2]\n") == GIT_STATUS_PENDING_PUSH);
-    CHECK(git_parse_status("## main...origin/main [ahead 1, behind 1]\n") == GIT_STATUS_PENDING_PUSH);
+    CHECK(git_parse_status("## main...origin/main [ahead 1, behind 1]\n") ==
+          GIT_STATUS_PENDING_PUSH);
     CHECK(git_parse_status("## main\n M file.c\n") == GIT_STATUS_PENDING_COMMIT);
     CHECK(git_parse_status("## main\nMM file.c\n") == GIT_STATUS_PENDING_COMMIT);
     CHECK(git_parse_status("## main\nR  a.c -> b.c\n") == GIT_STATUS_PENDING_COMMIT);
@@ -65,7 +66,7 @@ static void test_directory(const char *root) {
 
     StringList folders;
     CHECK(directory_get_folders(path, &folders) == 0);
-    CHECK(folders.count == 2);  // the link is skipped
+    CHECK(folders.count == 2); // the link is skipped
     string_list_free(&folders);
 
     DirStats stats = {0, 0};
@@ -79,7 +80,7 @@ static void test_git_status(const char *root) {
     snprintf(path, sizeof path, "%s/repo", root);
 
     CHECK(git_status(root) == GIT_STATUS_NOT_REPO);
-    CHECK(git_status(path) == GIT_STATUS_ERROR);  // does not exist yet
+    CHECK(git_status(path) == GIT_STATUS_ERROR); // does not exist yet
 
     shell(root,
           "git init -q --bare remote.git && git clone -q remote.git repo 2>/dev/null && "

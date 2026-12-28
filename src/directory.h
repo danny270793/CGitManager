@@ -2,15 +2,15 @@
 #ifndef DIRECTORY_H
 #define DIRECTORY_H
 
-#include <stddef.h>  // size_t
+#include <stddef.h> // size_t
 
 // A growable list of strings, like Vec<String> in Rust.
 typedef struct {
     // Two stars: a pointer to pointers. Each string is a "char *",
     // and "items" points to the first of many of them.
     char **items;
-    size_t count;     // strings stored now
-    size_t capacity;  // strings that fit before asking for more memory
+    size_t count;    // strings stored now
+    size_t capacity; // strings that fit before asking for more memory
 } StringList;
 
 // Fills list with the full path of each folder directly inside path.

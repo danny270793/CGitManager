@@ -27,9 +27,9 @@
  */
 
 // <...> includes headers that come with the C library.
-#include <stdio.h>   // printf, fprintf
-#include <stdlib.h>  // realloc, free, qsort
-#include <string.h>  // strcmp, strdup
+#include <stdio.h>  // printf, fprintf
+#include <stdlib.h> // realloc, free, qsort
+#include <string.h> // strcmp, strdup
 
 // "..." includes headers written in this project.
 #include "directory.h"
@@ -46,9 +46,9 @@
 // write "RepoList" as a type, like a class with only fields and no methods.
 // This is a list that can grow, like Vec<Repo> in Rust.
 typedef struct {
-    Repo *items;      // address of the first Repo in the list
-    size_t count;     // how many Repos are stored now
-    size_t capacity;  // how many Repos fit before we need more memory
+    Repo *items;     // address of the first Repo in the list
+    size_t count;    // how many Repos are stored now
+    size_t capacity; // how many Repos fit before we need more memory
 } RepoList;
 
 // "static" on a function means: only this file can use it.
@@ -100,7 +100,7 @@ static int repo_list_add(RepoList *list, Repo repo) {
         // "sizeof *items" is the number of bytes of one Repo.
         Repo *items = realloc(list->items, capacity * sizeof *items);
         if (items == NULL) {
-            return -1;  // no memory; the old list is still valid
+            return -1; // no memory; the old list is still valid
         }
         list->items = items;
         list->capacity = capacity;
@@ -114,9 +114,9 @@ static int repo_list_add(RepoList *list, Repo repo) {
 static void repo_list_free(RepoList *list) {
     // for (start; keep going while this is true; do this after each turn)
     for (size_t i = 0; i < list->count; i++) {
-        free(list->items[i].path);  // each path was copied with strdup
+        free(list->items[i].path); // each path was copied with strdup
     }
-    free(list->items);  // then the array itself
+    free(list->items); // then the array itself
 }
 
 // Tells qsort how to order two repos: bigger first.
@@ -153,7 +153,7 @@ static int iterate_over_repos(const char *path, RepoList *repos) {
 
         // "||" means OR. "&stats" passes the address so the function can fill it in.
         if (repo_path == NULL || directory_stats(path, &stats) != 0) {
-            free(repo_path);  // free(NULL) is allowed and does nothing
+            free(repo_path); // free(NULL) is allowed and does nothing
             fprintf(stderr, "unable to measure %s\n", path);
             return 1;
         }
@@ -168,7 +168,7 @@ static int iterate_over_repos(const char *path, RepoList *repos) {
     }
 
     // Not a repo: look in its subfolders.
-    StringList folders;  // declared empty; directory_get_folders fills it
+    StringList folders; // declared empty; directory_get_folders fills it
     if (directory_get_folders(path, &folders) != 0) {
         fprintf(stderr, "unable to read %s\n", path);
         return 1;
