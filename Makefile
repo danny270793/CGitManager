@@ -31,7 +31,7 @@ $(TARGET): main.c
 # "run" builds the program first (because it depends on $(TARGET)), then executes it.
 # "./" is needed because build/gitmanager is not in a folder listed in PATH.
 run: $(TARGET)
-	./$(TARGET)
+	./$(TARGET) $(ARGS)
 
 # "clean" deletes everything the build created. rm -rf removes the folder and its contents
 # without asking for confirmation.
