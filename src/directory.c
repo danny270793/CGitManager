@@ -2,15 +2,15 @@
 
 #include "directory.h"
 
-#include <dirent.h>    // opendir, readdir, closedir
-#include <stdio.h>     // snprintf
-#include <stdlib.h>    // malloc, realloc, free
-#include <string.h>    // strlen, strcmp
-#include <sys/stat.h>  // lstat, S_ISDIR, S_ISREG
+#include <dirent.h>   // opendir, readdir, closedir
+#include <stdio.h>    // snprintf
+#include <stdlib.h>   // malloc, realloc, free
+#include <string.h>   // strlen, strcmp
+#include <sys/stat.h> // lstat, S_ISDIR, S_ISREG
 
 // Returns "parent/name" in new memory, or NULL on failure.
 static char *join_path(const char *parent, const char *name) {
-    size_t parent_length = strlen(parent);  // number of chars, without the '\0'
+    size_t parent_length = strlen(parent); // number of chars, without the '\0'
 
     // Add "/" only if parent does not already end with one.
     // parent[parent_length - 1] is its last char. 'x' is one char, "x" is a string.
@@ -24,7 +24,7 @@ static char *join_path(const char *parent, const char *name) {
         // Like printf, but writes into "joined", never more than "size" bytes.
         snprintf(joined, size, "%s%s%s", parent, separator, name);
     }
-    return joined;  // the caller must free it
+    return joined; // the caller must free it
 }
 
 // Adds item to the list, which then owns it. Returns -1 if there is no memory.
@@ -58,26 +58,26 @@ int directory_get_folders(const char *path, StringList *list) {
     }
 
     int result = 0;
-    struct dirent *entry;  // one item inside the folder; d_name is its name
+    struct dirent *entry; // one item inside the folder; d_name is its name
 
     // readdir returns the next item each time, and NULL when there are no more.
     // The line both stores it in "entry" and checks it.
     while ((entry = readdir(directory)) != NULL) {
         // Every folder contains itself "." and its parent "..".
         if (strcmp(entry->d_name, ".") == 0 || strcmp(entry->d_name, "..") == 0) {
-            continue;  // skip to the next item
+            continue; // skip to the next item
         }
 
         char *full_path = join_path(path, entry->d_name);
         if (full_path == NULL) {
             result = -1;
-            break;  // leave the loop
+            break; // leave the loop
         }
 
         // lstat does not follow links, so a link cannot cause endless recursion.
         struct stat info;
         if (lstat(full_path, &info) != 0 || !S_ISDIR(info.st_mode)) {
-            free(full_path);  // not a folder, we do not keep it
+            free(full_path); // not a folder, we do not keep it
             continue;
         }
 
@@ -89,7 +89,7 @@ int directory_get_folders(const char *path, StringList *list) {
         // On success the list owns full_path, so it is not freed here.
     }
 
-    closedir(directory);  // always close what you open
+    closedir(directory); // always close what you open
     if (result != 0) {
         string_list_free(list);
     }
@@ -98,9 +98,9 @@ int directory_get_folders(const char *path, StringList *list) {
 
 void string_list_free(StringList *list) {
     for (size_t i = 0; i < list->count; i++) {
-        free(list->items[i]);  // first each string
+        free(list->items[i]); // first each string
     }
-    free(list->items);  // then the array that held them
+    free(list->items); // then the array that held them
     list->items = NULL;
     list->count = 0;
     list->capacity = 0;
