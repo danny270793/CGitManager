@@ -1,4 +1,8 @@
 # Variables work like constants: $(NAME) is replaced by the value on the right of "=".
+# "?=" sets a value only if none was given, e.g. "make VERSION=1.2.3" replaces it.
+
+# The version of the program. This is the only place where it is written.
+VERSION ?= 0.1.0
 
 # The compiler program to run. "clang" is installed with Xcode command line tools.
 CC = clang
@@ -9,39 +13,67 @@ CC = clang
 #   -g       add debug info so a debugger can show line numbers
 CFLAGS = -Wall -Wextra -g
 
-# Where the compiled program is written. build/ is created by the mkdir command below.
-TARGET = build/gitmanager
+# -DVERSION="x" works like writing #define VERSION "x" in the code.
+DEFINES = -DVERSION='"$(VERSION)"'
 
-# The .c files to compile and the .h files they include.
-SOURCES = src/main.c src/git.c src/terminal.c
-HEADERS = src/git.h src/terminal.h
+# Extra checks used by the tests: they stop the program on memory mistakes.
+SANITIZERS = -fsanitize=address,undefined -fno-sanitize-recover=all
+
+# Where the compiled programs are written.
+TARGET = build/gitmanager
+TEST_TARGET = build/tests
+
+# "make install" copies the program to $(PREFIX)/bin with this name.
+PREFIX ?= /usr/local
+INSTALL_NAME = git-manager
+
+# wildcard finds the files by itself, so new files do not need to be added here.
+SOURCES = $(wildcard src/*.c)
+HEADERS = $(wildcard src/*.h)
+
+# The tests have their own main(), so they use every source except src/main.c.
+TEST_SOURCES = $(wildcard tests/*.c) $(filter-out src/main.c,$(SOURCES))
 
 # "all" is the default target: running plain "make" runs the first target in the file.
-# Its only job is to require $(TARGET), so making "all" builds the program.
 all: $(TARGET)
 
-# A target is "output: inputs". Make rebuilds the recipe (the indented lines below) only
-# when a source or header is newer than the executable, or the executable does not exist yet.
-# Each recipe line must start with a TAB character, not spaces.
-# Recipe lines are printed before they run, so comments go here and not inside the recipe.
-# Recipe, in order:
-#   mkdir -p build   creates the build/ folder; -p means no error if it already exists.
-#   $(CC) ...        compiles SOURCES into TARGET. It expands to:
-#                    clang -Wall -Wextra -g src/main.c src/git.c src/terminal.c -o build/gitmanager
-$(TARGET): $(SOURCES) $(HEADERS)
+# A target is "output: inputs". Make runs the recipe (the indented lines) only when an
+# input is newer than the output, or the output does not exist. The Makefile is an
+# input too, so changing VERSION rebuilds. Recipe lines must start with a TAB.
+$(TARGET): $(SOURCES) $(HEADERS) Makefile
 	mkdir -p build
-	$(CC) $(CFLAGS) $(SOURCES) -o $(TARGET)
+	$(CC) $(CFLAGS) $(DEFINES) $(SOURCES) -o $(TARGET)
 
-# "run" builds the program first (because it depends on $(TARGET)), then executes it.
-# "./" is needed because build/gitmanager is not in a folder listed in PATH.
+$(TEST_TARGET): $(TEST_SOURCES) $(HEADERS) Makefile
+	mkdir -p build
+	$(CC) $(CFLAGS) $(SANITIZERS) -Isrc $(TEST_SOURCES) -o $(TEST_TARGET)
+
+# Builds, then runs the program: make run ARGS="lookup /path"
 run: $(TARGET)
 	./$(TARGET) $(ARGS)
 
-# "clean" deletes everything the build created. rm -rf removes the folder and its contents
-# without asking for confirmation.
+# Runs the C tests and then the command line tests.
+test: $(TEST_TARGET) $(TARGET)
+	./$(TEST_TARGET)
+	sh tests/cli.sh $(TARGET) $(VERSION)
+
+# DESTDIR is empty normally; packaging tools use it to install into another folder.
+install: $(TARGET)
+	install -d $(DESTDIR)$(PREFIX)/bin
+	install -m 755 $(TARGET) $(DESTDIR)$(PREFIX)/bin/$(INSTALL_NAME)
+
+# "@" hides the command itself, so only the text is printed.
+help:
+	@echo "make                  build $(TARGET)"
+	@echo "make run ARGS=...     build and run, e.g. ARGS=\"lookup .\""
+	@echo "make test             run the tests"
+	@echo "make install          copy to $(PREFIX)/bin/$(INSTALL_NAME) (may need sudo)"
+	@echo "make clean            delete the build folder"
+	@echo "make help             show this message"
+
+# Deletes everything the build created.
 clean:
 	rm -rf build
 
-# Tells make these names are commands, not files. Without this, a file named "clean"
-# in the folder would stop "make clean" from running.
-.PHONY: all run clean
+# These names are commands, not files.
+.PHONY: all run test install help clean
